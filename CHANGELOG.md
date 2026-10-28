@@ -1,3 +1,8 @@
+## 8.2.3-dev
+
+* SPM migration fixes
+    *Some issues regarding the SPM migration solved
+  
 ## 8.2.2-dev
 
 * FLUTTER SDK UPGRADE

@@ -92,12 +92,14 @@ public class CommonModuleFlutterPlugin: NSObject, FlutterPlugin {
             if let osamCommons = self.osamCommons {
                 let language : String = (args?["language"] as? String) ?? ""
                 let isDarkMode : Bool = (args?["isDarkMode"] as? Bool) ?? false
+                let applyComModStyles : Bool = (args?["applyComModStyles"] as? Bool) ?? false
                 
                 self.lockBackgroundUI(true)
                 
                 osamCommons.rating(
                     language: getLanguageFromString(langugageCode: language),
                     isDarkMode: isDarkMode,
+                    applyComModStyles: applyComModStyles,
                     f: { versionControlResponse in
                         self.lockBackgroundUI(false)
                         result(versionControlResponse.toStringResponse())
