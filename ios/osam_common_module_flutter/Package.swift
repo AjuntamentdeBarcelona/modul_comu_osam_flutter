@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(url: "https://github.com/AjuntamentdeBarcelona/modul_comu_osam.git", exact: "3.2.1-dev")
+        .package(url: "https://github.com/AjuntamentdeBarcelona/modul_comu_osam.git", exact: "3.2.2")
     ],
     targets: [
         .target(

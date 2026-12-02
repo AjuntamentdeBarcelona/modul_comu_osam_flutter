@@ -1,3 +1,12 @@
+## 8.2.4
+
+* Release of the 8.2.4 version
+
+## 8.2.3-dev
+
+* SPM migration fixes
+    *Some issues regarding the SPM migration solved
+
 ## 8.2.3-dev
 
 * SPM migration fixes
