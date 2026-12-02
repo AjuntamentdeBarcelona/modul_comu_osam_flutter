@@ -22,7 +22,7 @@ extension LanguageExtensions on Language {
       case Language.EN:
         return 'en';
       default:
-        return 'en';
+        return 'ca';
     }
   }
 
@@ -35,7 +35,7 @@ extension LanguageExtensions on Language {
       case 'en':
         return Language.EN;
       default:
-        return Language.EN;
+        return Language.CA;
     }
   }
 }

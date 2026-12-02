@@ -3,36 +3,28 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![License](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
-## Historial de versions (Flutter)
+---
 
-### 8.2.1
-- **Control de versions avançat**: S'han afegit camps per filtrar per versió del sistema operatiu (`osVersion`) i per model de dispositiu (`models`).
-- **Noves funcionalitats**: S'ha afegit el mètode `isOnline` per comprovar la connectivitat amb el backend de manera asíncrona.
-- **Personalització de UI**: Els mètodes `versionControl` i `rating` ara accepten els paràmetres `isDarkMode` i `applyComModStyles` per a una millor integració visual.
-- **Millores en analítica**: S'ha implementat el nou event `language_change` i s'ha millorat el registre d'events inicials.
-- **Gestió del context**: S'ha afegit el mètode `setActivity` per a Android per gestionar millor els canvis de context i cicle de vida.
-- **Timeout**: Implementació de missatges d'error per timeout quan el backend no respon.
+## Migrate from 8.2.0 to 8.2.2
 
-### 8.1.0 - 8.1.8
-- **FCM Token**: S'ha afegit el suport per obtenir el token de Firebase Cloud Messaging (FCM) mitjançant el mètode `getFCMToken`.
-- **FirstTimeOrUpdate**: Aquest mètode s'encarrega de subscriure's automàticament al tòpic de la versió en l'idioma de l'aplicació si és la primera vegada que s'obre, o d'actualitzar-lo si la versió ha canviat.
-- **Subscribe and unsubscribe from topic**: 2 mètodes que ajuden amb les subscripcions i cancel·lacions de subscripcions a topics d'idioma i versió.
-- **Millores d'UI i accessibilitat al popup de control de versions**: S'ha millorat l'accessibilitat al popup del control de versions, incrementat el contrast dels seus elements i assegurat diferents tipus de navegació accessible.
+- Migració a Swift Package Manager (SPM) a iOS: s'elimina el suport per a CocoaPods (`Podfile`).
+- Requereix Flutter amb suport SPM (recomanat Flutter 3.44.6).
+- A l'exemple s'ha substituït la llibreria `flutter_fgbg` per l'API nativa de Flutter `AppLifecycleListener`.
 
-### 8.0.0
-- **Gestió de Topics**: S'han implementat els mètodes `firstTimeOrUpdateEvent`, `subscribeToCustomTopic` i `unsubscribeToCustomTopic` per a una gestió completa de les notificacions push.
-- **Event de canvi d'idioma**: S'ha afegit `changeLanguageEvent` per orquestrar el canvi d'idioma, analítica i topics.
-- **Migració a KMP**: Refactorització important per utilitzar Kotlin Multiplatform de manera més eficient i unificar la lògica de negoci.
-- **Temps d'acceptar en control de versions**: Quan al popup del control de versions es prem a acceptar en info o lazy mode el popup no tornarà a aparèixer en una quantitat de temps que sigui definida.
+## Migrate from 6.0.0 to 8.2.0
 
-### 6.0.0
-- Cal utilitzar la versió de **Dart SDK ^3.5.0** i **Flutter 3.24.3**.
-- El fallback d'idioma ha canviat de Català (`ca`) a Anglès (`en`).
+- Default language fallback changed from Catalan (`ca`) to English (`en`).
+- Need to use minimal Dart SDK version ^3.5.0
+- Need to use minimal Flutter version 3.24.3
 
-### De 5.0.x a 6.0.0
-- El paquet s'ha reanomenat de `common_module_flutter` a `osam_common_module_flutter`.
-- Cal actualitzar el `pubspec.yaml` i els imports.
-- Per importar, utilitzeu només: `import 'package:osam_common_module_flutter/osam_common_module_flutter.dart';`.
+## Migrate from 5.0.x to 6.0.0
+
+- Rename package from `common_module_flutter` to `osam_common_module_flutter`
+  - On pubspec.yaml, change `common_module_flutter` to `osam_common_module_flutter`
+  - On imports, change `import 'package:common_module_flutter/common_module_flutter.dart';` to `import 'package:osam_common_module_flutter/osam_common_module_flutter.dart';`
+- To import, use only `import 'package:osam_common_module_flutter/osam_common_module_flutter.dart';` and not src/ or other subdirectories.
+- Need to use minimal Dart SDK version 3.0.0
+- Need to use minimal Flutter version 3.10.0
 
 ## Introdució
 
@@ -119,16 +111,31 @@ Si volem que els pop-ups es vegin amb l'estil correcte, haurem d'utilitzar un es
 
 ### iOS
 
-#### Podfile
+#### Swift Package Manager (SPM)
 
-En el Podfile del projecte d'iOS creat por Flutter haurem d'incloure el pod del mòdul comú de
-Kotlin Multiplatform Mobile. Això es fa incloent la següent linea:
+La gestió de dependències a iOS ha migrat de CocoaPods a **Swift Package Manager (SPM)**. 
 
-```plist
-pod 'OSAMCommon', :git => 'https://github.com/AjuntamentdeBarcelona/modul_comu_osam.git', :tag => '3.2.0'
-```
+El plugin `osam_common_module_flutter` ara inclou el seu propi manifest `Package.swift` i resol la dependència nativa de `OSAMCommon` automàticament a través de SPM.
 
-El Podfile quedaria de [la següent manera](https://github.com/AjuntamentdeBarcelona/modul_comu_osam_flutter/blob/main/example/ios/Podfile)
+**Requisits i configuració a l'aplicació client:**
+
+1. **Habilitar Swift Package Manager a Flutter** (si no està activat per defecte a la teva versió de Flutter):
+   ```bash
+   flutter config --enable-swift-package-manager
+   ```
+
+2. **Eliminar CocoaPods (si l'app client en feia ús):**
+   ```bash
+   cd ios
+   pod deintegrate
+   rm -f Podfile Podfile.lock
+   ```
+
+3. **Firebase Crashlytics a Xcode (opcional / si s'utilitza):**
+   Si l'aplicació client utilitza Firebase Crashlytics i té un script de construcció a Xcode (*Build Phases* -> *Run Script*), actualitza la ruta per utilitzar el binari proveït per SPM:
+   ```bash
+   "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
+   ```
 
 ## Implementació control de versions
 
@@ -163,23 +170,29 @@ Si és necessari executar el control de versions cada vegada que l'app torna a p
 demo hem implementat aquesta funcionalitat en un mixin anomenat OsamVersionChecker:
 
 ```dart
-class _MyHomePageState extends State<MyHomePage> with OsamVersionChecker {}
+class _MyHomePageState extends State<MyHomePage> with OsamVersionChecker {
 ```
 
-Hem utilitzat el package [flutter_fgbg](https://pub.dev/packages/flutter_fgbg):
+Hem utilitzat l'API nativa de Flutter `AppLifecycleListener`:
 
 ```dart
 mixin OsamVersionChecker<T extends StatefulWidget> on State<T> implements RouteAware {
-  StreamSubscription<FGBGType> subscription;
+  late final AppLifecycleListener _lifecycleListener;
 
   @override
   void initState() {
     super.initState();
-    subscription = FGBGEvents.stream.listen((event) async {
-      if (event.toString() == "FGBGType.foreground") {
-        await DI.osamRepository.checkForUpdates(context);
-      }
-    });
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () async {
+        await DI.osamRepository.checkForUpdates();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
   }
 }
 ```

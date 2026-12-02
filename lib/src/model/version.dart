@@ -35,8 +35,6 @@ class LocalizedText {
         return es;
       case Language.EN:
         return en;
-      default:
-        return ca;
     }
   }
 }

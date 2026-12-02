@@ -158,10 +158,12 @@ class OSAM {
   Future<RatingControlResponse> rating({
     required Language language,
     bool isDarkMode = false,
+    bool applyComModStyles = false,
   }) async {
     final String? response = await _methodChannel.invokeMethod('rating', {
       'language': language.toLanguageCode(),
       'isDarkMode': isDarkMode,
+      'applyComModStyles': applyComModStyles,
     });
     return RatingControlResponseExtensions.fromString(response ?? '');
   }

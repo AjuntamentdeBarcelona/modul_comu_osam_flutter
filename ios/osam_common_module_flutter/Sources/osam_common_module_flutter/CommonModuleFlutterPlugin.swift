@@ -2,12 +2,12 @@ import Flutter
 import UIKit
 import OSAMCommon
 
-public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
+public class CommonModuleFlutterPlugin: NSObject, FlutterPlugin {
 
     private var osamCommons: OSAMCommons? = nil
     private var backendEndpoint: String? = nil
     private var lastViewController: UIViewController? = nil
-    
+
     let analyticsBridge: AnalyticsBridge
     let crashlyticsBridge: CrashlyticsBridge
     let platformUtilBridge: PlatformUtilBridge
@@ -28,7 +28,7 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let methodChannel = FlutterMethodChannel(name: "common_module_flutter_method_channel", binaryMessenger: registrar.messenger())
-        let instance = SwiftCommonModuleFlutterPlugin(
+        let instance = CommonModuleFlutterPlugin(
             analyticsStreamHandler: AnalyticsBridge(),
             crashlyticsStreamHandler: CrashlyticsBridge(),
             platformUtilStreamHandler: PlatformUtilBridge(),
@@ -54,7 +54,7 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
 
     private func handleOnMainThread(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let args = call.arguments as? [String: Any]
-        
+
         if call.method == "init" {
             if let endpoint = args?["backendEndpoint"] as? String {
                 self.backendEndpoint = endpoint
@@ -63,19 +63,19 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
             result(nil)
             return
         }
-        
+
         if let endpoint = self.backendEndpoint, osamCommons == nil {
             createOSAMCommons(backendEndpoint: endpoint)
         }
-        
+
         if call.method == "versionControl" {
             if let osamCommons = self.osamCommons {
                 let language : String = (args?["language"] as? String) ?? ""
                 let isDarkMode : Bool = (args?["isDarkMode"] as? Bool) ?? false
                 let applyComModStyles : Bool = (args?["applyComModStyles"] as? Bool) ?? false
-                
+
                 self.lockBackgroundUI(true)
-                
+
                 osamCommons.versionControl(
                     language: getLanguageFromString(langugageCode: language),
                     isDarkMode: isDarkMode,
@@ -92,12 +92,14 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
             if let osamCommons = self.osamCommons {
                 let language : String = (args?["language"] as? String) ?? ""
                 let isDarkMode : Bool = (args?["isDarkMode"] as? Bool) ?? false
-                
+                let applyComModStyles : Bool = (args?["applyComModStyles"] as? Bool) ?? false
+
                 self.lockBackgroundUI(true)
-                
+
                 osamCommons.rating(
                     language: getLanguageFromString(langugageCode: language),
                     isDarkMode: isDarkMode,
+                    applyComModStyles: applyComModStyles,
                     f: { versionControlResponse in
                         self.lockBackgroundUI(false)
                         result(versionControlResponse.toStringResponse())
@@ -110,7 +112,7 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
            self.handleOtherMethods(call, args: args, result: result)
         }
     }
-    
+
     private func handleOtherMethods(_ call: FlutterMethodCall, args: [String: Any]?, result: @escaping FlutterResult) {
         if call.method == "deviceInformation" {
            if let osamCommons = self.osamCommons {
@@ -232,14 +234,14 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
 
             if lock {
                 guard self.lockViewController == nil else { return }
-                
+
                 activeWindow.endEditing(true)
-                
+
                 let lockVC = UIViewController()
                 lockVC.view.backgroundColor = .clear
                 lockVC.view.isUserInteractionEnabled = true
                 lockVC.modalPresentationStyle = .overFullScreen
-                
+
                 rootVC.present(lockVC, animated: false, completion: nil)
                 self.lockViewController = lockVC
             } else {
@@ -253,7 +255,7 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
 
     private func createOSAMCommons(backendEndpoint: String) {
         guard !backendEndpoint.isEmpty else { return }
-        
+
         var viewController: UIViewController? = nil
         if #available(iOS 13.0, *) {
             viewController = UIApplication.shared.connectedScenes
@@ -261,13 +263,13 @@ public class SwiftCommonModuleFlutterPlugin: NSObject, FlutterPlugin {
                 .flatMap { $0.windows }
                 .first { $0.isKeyWindow }?.rootViewController
         }
-        
+
         if viewController == nil {
             viewController = UIApplication.shared.keyWindow?.rootViewController
         }
-        
+
         guard let vc = viewController else { return }
-        
+
         if osamCommons == nil || backendEndpoint != self.backendEndpoint {
             self.backendEndpoint = backendEndpoint
             self.lastViewController = vc

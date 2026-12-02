@@ -14,7 +14,7 @@ extension AppLanguageExtensions on AppLanguage {
       case AppLanguage.EN:
         return "en";
       default:
-        return "en";
+        return "ca";
     }
   }
 
@@ -27,7 +27,7 @@ extension AppLanguageExtensions on AppLanguage {
       case "en":
         return AppLanguage.EN;
       default:
-        return AppLanguage.EN;
+        return AppLanguage.CA;
     }
   }
 
@@ -40,7 +40,7 @@ extension AppLanguageExtensions on AppLanguage {
       case AppLanguage.EN:
         return const Locale("en", "US");
       default:
-        return const Locale("en", "US");
+        return const Locale("ca", "ES");
     }
   }
 }

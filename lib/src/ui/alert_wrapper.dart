@@ -110,6 +110,7 @@ class AlertWrapper {
     required OSAM osam,
     required Language language,
     bool isDarkMode = false,
+    bool applyComModStyles = false,
   }) async {
     // The actual background locking is handled by the native iOS/Android code.
     // We show a transparent dialog with a ModalBarrier here just to keep Flutter's navigator state in sync
@@ -141,6 +142,7 @@ class AlertWrapper {
       final response = await osam.rating(
         language: language,
         isDarkMode: isDarkMode,
+        applyComModStyles: applyComModStyles,
       );
       return response;
     } finally {

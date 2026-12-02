@@ -51,12 +51,14 @@ class OsamRepositoryImpl extends OsamRepository {
           osam: osamSdk,
           language: language,
           isDarkMode: isDark,
+          applyComModStyles: true,
         );
       }
 
       final response = await osamSdk.versionControl(
         language: language,
         isDarkMode: isDark,
+        applyComModStyles: true,
       );
 
       debugPrint("OsamRepository: versionControl response = $response");
@@ -96,12 +98,14 @@ class OsamRepositoryImpl extends OsamRepository {
           osam: osamSdk,
           language: language,
           isDarkMode: isDark,
+          applyComModStyles: true,
         );
       }
 
       final response = await osamSdk.rating(
         language: language,
         isDarkMode: isDark,
+        applyComModStyles: true,
       );
 
       debugPrint("OsamRepository: rating response = $response");

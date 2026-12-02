@@ -81,7 +81,8 @@ class CommonModuleFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAwar
                 if (osamCommons != null) {
                     val language = getLanguageFromString(call.argument("language") ?: "")
                     val isDarkMode = call.argument<Boolean>("isDarkMode") ?: false
-                    osamCommons.versionControl(language, isDarkMode) {
+                    val applyComModStyles = call.argument<Boolean>("applyComModStyles") ?: false
+                    osamCommons.versionControl(language, isDarkMode, applyComModStyles) {
                         result.success(it.toStringResponse())
                     }
                 } else {
@@ -93,7 +94,8 @@ class CommonModuleFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAwar
                 if (osamCommons != null) {
                     val language = getLanguageFromString(call.argument("language") ?: "")
                     val isDarkMode = call.argument<Boolean>("isDarkMode") ?: false
-                    osamCommons.rating(language, isDarkMode) {
+                    val applyComModStyles = call.argument<Boolean>("applyComModStyles") ?: false
+                    osamCommons.rating(language, isDarkMode, applyComModStyles) {
                         result.success(it.toStringResponse())
                     }
                 } else {
